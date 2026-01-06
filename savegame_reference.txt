@@ -1,0 +1,80 @@
+// Required imports
+import * as FileSystem from 'expo-file-system';
+import React, { useState } from 'react';
+import { Button, View, Text, StyleSheet } from 'react-native';
+
+// Here we set up the target file name.
+const fileName = FileSystem.documentDirectory + 'savegame.txt';
+
+// The main file with the file system functionality
+const SaveGame = () => {
+
+  // Here we create the hook for reading and deleting the file contant
+  const [fileContent, setFileContent] = useState('The file is empty!');
+
+  // Here we will asynchronously save the file content
+  const saveFile = async () => {
+    const content = 'The hero\'s statistics';
+    try {
+      // Here we write the content
+      await FileSystem.writeAsStringAsync(fileName, content);
+      alert('Progress saved!');
+    } catch (error) {
+      console.error('File save error:', error);
+      alert('Save error!');
+    }
+  };
+
+  // Here we will asynchronously read the file content
+  const readFile = async () => {
+    try {
+      const content = await FileSystem.readAsStringAsync(fileName);
+      setFileContent(`Cintent read: "${content}"`);
+    } catch (error) {
+      // Error if file does not exist
+      console.error('File read error:', error);
+      setFileContent('Read error. FIle inaccessible.');
+    }
+  };
+
+  // Here we download the file from the Internet
+  const downloadFile = async () => {
+
+    // Here is the link to the external URL
+    const remoteUri = 'https://www.example.com/small_image.jpg'; 
+    const localUri = FileSystem.documentDirectory + 'downloaded_img.jpg';
+
+    // Please note we have to use the 'try/catch' construct
+    try {
+      // Here we save the remote file locally 
+      const { uri, status } = await FileSystem.downloadAsync(
+        remoteUri,
+        localUri
+      );
+      
+      // The HTTP code 200 means everything went well
+      if (status === 200) {
+        alert(`The ile has been downloaded and saved as: ${uri}`);
+        setFileContent(`The image downloaded under the local path: ${uri}`);
+      } else {
+         alert(`Download error: ${status}`);
+      }
+
+    } catch (error) {
+      console.error('Download error:', error);
+      alert('File download error!');
+    }
+  };
+    
+  return (
+    <View style={styles.container}>
+      <Text style={styles.content}>{fileContent}</Text>
+      <Button title="Save game progress" onPress={saveFile} />
+      <Button title="Load game progress" onPress={readFile} />
+      <Button title="Download file" onPress={downloadFile} />
+    </View>
+  );
+};
+
+
+export default SaveGame;
